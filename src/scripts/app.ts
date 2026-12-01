@@ -86,9 +86,10 @@ $$<HTMLFormElement>('form[data-lead]').forEach(form => {
     const url = document.body.dataset.endpoint;
     if (!url) { err.textContent = 'Заявка не отправлена: приём заявок на сайте ещё не подключён.'; return; }
     btn.disabled = true;
+    // text/plain, а не application/json: так браузер не делает предварительный запрос, на который хостинг REG.RU отвечает сам
     try {
       const body = { source: form.dataset.lead, phone: '+' + d, name: fd.get('name'), channel: fd.get('channel'), type: fd.get('type'), website: fd.get('website'), consent: true, answers: form.dataset.lead === 'quiz' ? answers : {}, page: location.pathname, utm: visit.utm, referrer: visit.referrer };
-      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(12000) });
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(body), signal: AbortSignal.timeout(12000) });
       if (!r.ok) throw new Error(String(r.status));
       done.textContent = 'Заявка принята. Скоро свяжемся с вами.'; form.reset();
       goal('lead', { source: form.dataset.lead });
