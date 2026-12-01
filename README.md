@@ -34,7 +34,7 @@
 3. Хостинг REG.RU → панель хостинга → сайт `tennis3030.online` → включить бесплатный SSL (Let's Encrypt).
 4. Файловый менеджер, папка сайта `www/tennis3030.online`: загрузить `server/lead.php` и `server/.htaccess`.
 5. На два уровня выше `lead.php` (рядом с папкой `www`) создать `lead-config.php` по образцу `server/lead-config.example.php`, вписать токен и ID чата. Этот файл не публикуется и не лежит в репозитории.
-6. GitHub → Settings → Secrets and variables → Actions → Variables: `PUBLIC_LEAD_ENDPOINT` = `https://tennis3030.online/lead.php`, затем перезапустить публикацию.
+6. Адрес посредника записан в `src/data/site.ts` (`leadEndpoint`). Переменная GitHub `PUBLIC_LEAD_ENDPOINT`, если задана, имеет приоритет.
 7. Отправить тестовую заявку с сайта.
 
 `.htaccess` перенаправляет всё остальное на tennis3030.online на основной домен tennis3030.ru.

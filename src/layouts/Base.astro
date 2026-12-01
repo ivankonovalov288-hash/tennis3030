@@ -29,7 +29,7 @@ const nav2 = [['Блог', '/blog'], ...(reviews.length ? [['Отзывы', '/#r
 <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')}/><link rel="apple-touch-icon" href={u('/apple-touch-icon.png')}/><link rel="manifest" href={u('/site.webmanifest')}/>
 {!site.draft && Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL.replace(/\/$/, '') && <script type="application/ld+json" set:html={JSON.stringify(ld)}/>}
 <script is:inline>document.documentElement.classList.add('js')</script>
-</head><body data-endpoint={import.meta.env.PUBLIC_LEAD_ENDPOINT || ''} data-metrika={site.metrikaId} data-phone={site.phone}>
+</head><body data-endpoint={import.meta.env.PUBLIC_LEAD_ENDPOINT || site.leadEndpoint} data-metrika={site.metrikaId} data-phone={site.phone}>
 <a class="skip" href="#main">К содержанию</a>
 <header class="site-header"><div class="capsule">
   <a class="brand" href={u('/')}><img src={u('/favicon.svg')} alt="" width="36" height="36"/><span>{site.name}</span></a>

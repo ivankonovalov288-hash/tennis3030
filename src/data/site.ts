@@ -3,6 +3,7 @@ export const site = {
   draft: true, // true: плашка «черновик» и запрет индексации. Перед запуском поставить false
   name: '30:30',
   phone: '+7 (000) 000-00-00',
+  leadEndpoint: 'https://tennis3030.online/lead.php', // посредник заявок на хостинге REG.RU
   telegram: '', // https://t.me/...
   max: '',
   whatsapp: '', // https://wa.me/7...
