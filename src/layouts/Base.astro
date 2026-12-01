@@ -7,15 +7,17 @@ import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
 const fm = Astro.props.frontmatter || {};
 const { title = fm.title, description = fm.description, popup = false } = Astro.props;
-const full = title ? `${title} — ${site.name}` : `Теннис для взрослых — ${site.name}`;
+const full = title ? `${title} — ${site.name}` : `${site.name} — теннисная школа для взрослых`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const desc = description || 'Теннис для взрослых: с нуля и для играющих. Запишитесь на пробную тренировку.';
+const desc = description || 'Теннисная школа 30:30: тренировки для взрослых — для новичков и тех, кто уже играет. Запишитесь на пробное занятие.';
 // разметка для поисковиков, только на главной и только после запуска
-const ld = { '@context': 'https://schema.org', '@type': 'SportsActivityLocation', name: site.name, url: new URL(u('/'), Astro.site).href, telephone: site.phone, address: site.address, image: new URL(u('/og.png'), Astro.site).href,
+const ld = { '@context': 'https://schema.org', '@type': 'SportsActivityLocation', name: site.name, url: new URL(u('/'), Astro.site).href, telephone: site.phone, address: site.address, image: new URL(u('/og.jpg'), Astro.site).href,
   sameAs: [site.telegram, site.max, site.whatsapp].filter(Boolean) };
 const msg = [['telegram', 'Telegram', site.telegram], ['max', 'MAX', site.max], ['whatsapp', 'WhatsApp', site.whatsapp]].filter(m => m[2]);
 const nav = [['Форматы', '/#formats'], ['Цены', '/#prices'], ...(coaches.length ? [['Тренеры', '/#coaches']] : []), ['Сертификаты', '/gift']];
-const ev = [['Корпоративы', '/events'], ['Турниры и праздники', '/holidays'], ['Спарринги', '/sparring']];
+// Раздел «Мероприятия» скрыт. Страницы лежат в src/pages/_events.astro, _holidays.astro, _sparring.astro (подчёркивание = не публикуются).
+// Вернуть: убрать подчёркивание у файлов и раскомментировать список.
+const ev: string[][] = []; // [['Корпоративы', '/events'], ['Турниры и праздники', '/holidays'], ['Спарринги', '/sparring']]
 const nav2 = [['Блог', '/blog'], ...(reviews.length ? [['Отзывы', '/#reviews']] : []), ['Контакты', '/#contacts']];
 ---
 <!doctype html>
@@ -24,7 +26,7 @@ const nav2 = [['Блог', '/blog'], ...(reviews.length ? [['Отзывы', '/#r
 <title>{full}</title><meta name="description" content={desc}/>
 {site.draft ? <meta name="robots" content="noindex,nofollow"/> : <link rel="canonical" href={canonical}/>}
 <meta property="og:title" content={full}/><meta property="og:description" content={desc}/><meta property="og:type" content="website"/><meta property="og:locale" content="ru_RU"/>
-<meta property="og:image" content={new URL(u('/og.png'), Astro.site)}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta name="twitter:card" content="summary_large_image"/>
+<meta property="og:image" content={new URL(u('/og.jpg'), Astro.site)}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta name="twitter:card" content="summary_large_image"/>
 <meta name="theme-color" content="#0b2545"/><meta name="format-detection" content="telephone=no"/>
 <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')}/><link rel="apple-touch-icon" href={u('/apple-touch-icon.png')}/><link rel="manifest" href={u('/site.webmanifest')}/>
 {!site.draft && Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL.replace(/\/$/, '') && <script type="application/ld+json" set:html={JSON.stringify(ld)}/>}
@@ -33,7 +35,7 @@ const nav2 = [['Блог', '/blog'], ...(reviews.length ? [['Отзывы', '/#r
 <a class="skip" href="#main">К содержанию</a>
 <header class="site-header"><div class="capsule">
   <a class="brand" href={u('/')}><img src={u('/favicon.svg')} alt="" width="36" height="36"/><span>{site.name}</span></a>
-  <nav id="nav" aria-label="Основное меню">{nav.map(([t, h]) => <a href={u(h)}>{t}</a>)}<details class="drop"><summary>Мероприятия</summary><div>{ev.map(([t, h]) => <a href={u(h)}>{t}</a>)}</div></details>{nav2.map(([t, h]) => <a href={u(h)}>{t}</a>)}</nav>
+  <nav id="nav" aria-label="Основное меню">{nav.map(([t, h]) => <a href={u(h)}>{t}</a>)}{ev.length > 0 && <details class="drop"><summary>Мероприятия</summary><div>{ev.map(([t, h]) => <a href={u(h)}>{t}</a>)}</div></details>}{nav2.map(([t, h]) => <a href={u(h)}>{t}</a>)}</nav>
   <a class="hphone" href={tel(site.phone)}>{site.phone}</a>
   {msg.map(([i, t, h]) => <a class="round" href={h} aria-label={t}><Icon name={i}/></a>)}
   <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Меню"><i></i><i></i><i></i></button>

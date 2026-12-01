@@ -21,9 +21,9 @@ const burger = $('.burger')!, nav = $('#nav')!;
 const menu = (o: boolean) => { nav.classList.toggle('open', o); burger.setAttribute('aria-expanded', String(o)); };
 burger.onclick = () => menu(!nav.classList.contains('open'));
 nav.addEventListener('click', e => { if ((e.target as Element).closest('a')) menu(false); });
-const drop = $<HTMLDetailsElement>('.drop')!;
-document.addEventListener('click', e => { if (!drop.contains(e.target as Node)) drop.open = false; });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); drop.open = false; } });
+const drop = $<HTMLDetailsElement>('.drop'); // выпадающего меню может не быть
+document.addEventListener('click', e => { if (drop && !drop.contains(e.target as Node)) drop.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { menu(false); if (drop) drop.open = false; } });
 
 // появление
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .08 });
