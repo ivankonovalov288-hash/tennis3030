@@ -100,9 +100,15 @@ function lead_handle(string $method, string $origin, string $ip, string $raw, ar
 
 // Запуск на хостинге (в тестах этот блок пропускается)
 if (PHP_SAPI !== 'cli') {
-    $cfgFile = dirname(__DIR__, 2) . '/lead-config.php';
-    $cfg = is_file($cfgFile) ? require $cfgFile : [];
-    $cfg += ['allowed_origins' => [], 'bot_token' => '', 'chat_id' => '', 'rate_file' => dirname(__DIR__, 2) . '/lead-rate.json'];
+    // настройки ищутся выше папки сайта; запасной вариант — рядом с lead.php (его закрывает .htaccess)
+    $cfg = [];
+    foreach ([dirname(__DIR__, 2), dirname(__DIR__), __DIR__] as $dir) {
+        if (is_file($dir . '/lead-config.php')) { $cfg = require $dir . '/lead-config.php'; break; }
+    }
+    // подсказка для проверки: нашёл ли посредник настройки (без самих настроек)
+    header('X-Lead-Config: ' . (is_array($cfg) && !empty($cfg['allowed_origins']) ? 'ok' : 'missing'));
+    $cfg = is_array($cfg) ? $cfg : [];
+    $cfg += ['allowed_origins' => [], 'bot_token' => '', 'chat_id' => '', 'rate_file' => sys_get_temp_dir() . '/lead-rate-' . md5(__DIR__) . '.json'];
     [$code, $headers, $body] = lead_handle(
         $_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['HTTP_ORIGIN'] ?? '', $_SERVER['REMOTE_ADDR'] ?? '',
         (string)file_get_contents('php://input'), $cfg, 'lead_send_telegram', time()
