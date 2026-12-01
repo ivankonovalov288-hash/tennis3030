@@ -1,0 +1,34 @@
+---
+import Art from './Art.astro';
+import { Picture } from 'astro:assets';
+import { quiz, site } from '../data/site';
+import { u } from '../data/url';
+const n = quiz.length;
+// фото квиза: файл src/assets/photos/quiz/<ключ>.jpg заменяет рисунок (ключи — в site.ts, например lvl1, morning)
+// одно фото на несколько карточек: ключ карточки → имя файла
+const reuse: Record<string, string> = { solo: 'lvl1', group: 'weekend' };
+const files = Object.fromEntries(Object.entries(import.meta.glob<{ default: ImageMetadata }>('../assets/photos/quiz/*.{jpg,jpeg,png,webp}', { eager: true })).map(([f, m]) => [f.split('/').pop()!.replace(/\.\w+$/, ''), m.default]));
+const photos: Record<string, ImageMetadata> = { ...files, ...Object.fromEntries(Object.entries(reuse).filter(([, f]) => files[f]).map(([k, f]) => [k, files[f]])) };
+---
+<section id="quiz" class="dark quiz-section"><div class="quiz-shell" data-quiz>
+  <h2>Узнайте, с какой тренировки начать</h2>
+  <div class="progress"><div><span></span></div><p aria-live="polite">Вопрос 1 из {n}</p></div>
+  {quiz.map((s, i) => <div class="step" data-key={s.key} hidden={i > 0}>
+    <h3 tabindex="-1">{s.q}</h3>
+    <div class="options">{s.options.map(([label, art]) => <button type="button" class="option" data-value={label} aria-pressed="false">{photos[art] ? <Picture src={photos[art]} alt="" formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 600px) 45vw, 400px"/> : <Art kind={art}/>}<span>{label}</span></button>)}</div>
+    {i > 0 && <button type="button" class="back" data-back>← Назад</button>}
+  </div>)}
+  <div class="step" hidden>
+    <h3 tabindex="-1">Куда прислать время пробной тренировки?</h3>
+    <p class="badge">{site.quizGift}</p>
+    <form class="lead" data-lead="quiz" novalidate>
+      <fieldset class="channels"><legend>Удобный способ связи</legend>{['WhatsApp', 'MAX', 'Telegram', 'Звонок'].map((c, i) => <label><input type="radio" name="channel" value={c} checked={i === 0}/><span>{c}</span></label>)}</fieldset>
+      <label class="field">Ваш телефон<input type="tel" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__" required aria-describedby="qe"/></label>
+      <p class="err" id="qe" role="alert"></p>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+      <label class="consent"><input type="checkbox" name="consent"/><span>Согласен(а) на обработку персональных данных согласно <a href={u('/privacy-policy')}>Политике конфиденциальности</a></span></label>
+      <button class="btn" type="submit">Записаться на пробную</button><p class="done" role="status"></p>
+    </form>
+    <button type="button" class="back" data-back>← Назад</button>
+  </div>
+</div></section>

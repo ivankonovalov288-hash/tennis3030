@@ -1,0 +1,10 @@
+---
+// Фото блока: файл src/assets/photos/<name>.jpg заменяет рисунок Art. Пока файла нет — показывается рисунок.
+import { Picture } from 'astro:assets';
+import Art from './Art.astro';
+interface Props { name: string; art: string; alt?: string; sizes?: string; eager?: boolean }
+const { name, art, alt = '', sizes = '(max-width: 860px) 100vw, 600px', eager = false } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const hit = Object.entries(all).find(([f]) => f.split('/').pop()!.replace(/\.\w+$/, '') === name)?.[1].default;
+---
+{hit ? <Picture class="ph" src={hit} alt={alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600].filter(w => w <= hit.width)} sizes={sizes} loading={eager ? 'eager' : 'lazy'}/> : <Art kind={art} label={alt || undefined}/>}

@@ -1,0 +1,48 @@
+---
+import '@fontsource-variable/manrope';
+import '../styles/global.css';
+import { site, reviews, coaches } from '../data/site';
+import { u, tel } from '../data/url';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+const fm = Astro.props.frontmatter || {};
+const { title = fm.title, description = fm.description, popup = false } = Astro.props;
+const full = title ? `${title} — ${site.name}` : `Теннис для взрослых — ${site.name}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const desc = description || 'Теннис для взрослых: с нуля и для играющих. Запишитесь на пробную тренировку.';
+// разметка для поисковиков, только на главной и только после запуска
+const ld = { '@context': 'https://schema.org', '@type': 'SportsActivityLocation', name: site.name, url: new URL(u('/'), Astro.site).href, telephone: site.phone, address: site.address, image: new URL(u('/og.png'), Astro.site).href,
+  sameAs: [site.telegram, site.max, site.whatsapp].filter(Boolean) };
+const msg = [['telegram', 'Telegram', site.telegram], ['max', 'MAX', site.max], ['whatsapp', 'WhatsApp', site.whatsapp]].filter(m => m[2]);
+const nav = [['Форматы', '/#formats'], ['Цены', '/#prices'], ...(coaches.length ? [['Тренеры', '/#coaches']] : []), ['Сертификаты', '/gift']];
+const ev = [['Корпоративы', '/events'], ['Турниры и праздники', '/holidays'], ['Спарринги', '/sparring']];
+const nav2 = [['Блог', '/blog'], ...(reviews.length ? [['Отзывы', '/#reviews']] : []), ['Контакты', '/#contacts']];
+---
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{full}</title><meta name="description" content={desc}/>
+{site.draft ? <meta name="robots" content="noindex,nofollow"/> : <link rel="canonical" href={canonical}/>}
+<meta property="og:title" content={full}/><meta property="og:description" content={desc}/><meta property="og:type" content="website"/><meta property="og:locale" content="ru_RU"/>
+<meta property="og:image" content={new URL(u('/og.png'), Astro.site)}/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta name="twitter:card" content="summary_large_image"/>
+<meta name="theme-color" content="#0b2545"/><meta name="format-detection" content="telephone=no"/>
+<link rel="icon" type="image/svg+xml" href={u('/favicon.svg')}/><link rel="apple-touch-icon" href={u('/apple-touch-icon.png')}/><link rel="manifest" href={u('/site.webmanifest')}/>
+{!site.draft && Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL.replace(/\/$/, '') && <script type="application/ld+json" set:html={JSON.stringify(ld)}/>}
+<script is:inline>document.documentElement.classList.add('js')</script>
+</head><body data-endpoint={import.meta.env.PUBLIC_LEAD_ENDPOINT || ''} data-metrika={site.metrikaId} data-phone={site.phone}>
+<a class="skip" href="#main">К содержанию</a>
+<header class="site-header"><div class="capsule">
+  <a class="brand" href={u('/')}><img src={u('/favicon.svg')} alt="" width="36" height="36"/><span>{site.name}</span></a>
+  <nav id="nav" aria-label="Основное меню">{nav.map(([t, h]) => <a href={u(h)}>{t}</a>)}<details class="drop"><summary>Мероприятия</summary><div>{ev.map(([t, h]) => <a href={u(h)}>{t}</a>)}</div></details>{nav2.map(([t, h]) => <a href={u(h)}>{t}</a>)}</nav>
+  <a class="hphone" href={tel(site.phone)}>{site.phone}</a>
+  {msg.map(([i, t, h]) => <a class="round" href={h} aria-label={t}><Icon name={i}/></a>)}
+  <button class="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="Меню"><i></i><i></i><i></i></button>
+</div></header>
+<main id="main">{fm.title ? <article class="light prose"><div class="container"><p class="eyebrow">Блог</p><h1>{fm.title}</h1><slot/><p><a class="btn" href={u('/#quiz')}>Записаться на пробную</a></p></div></article> : <slot/>}</main>
+<footer><div class="container foot"><nav aria-label="Нижнее меню">{[...nav, ...ev, ...nav2].map(([t, h]) => <a href={u(h)}>{t}</a>)}</nav><a href={tel(site.phone)}>{site.phone}</a></div>
+<div class="container foot small"><span>© {new Date().getFullYear()} {site.legalName}</span><a href={u('/privacy-policy')}>Политика конфиденциальности</a></div></footer>
+{site.draft && <p class="draft">Черновик: данные-заглушки</p>}
+{popup && <dialog id="popup" aria-labelledby="pop-t"><button class="x" type="button" aria-label="Закрыть">×</button><Photo name="popup" art="evening" sizes="420px" alt="Новак Джокович в падении тянется к мячу у сетки"/><div><h2 id="pop-t">Даже Джокович иногда не дотягивается. А до пробной тренировки — один клик</h2><a class="btn" href="#quiz">Подобрать тренировку</a></div></dialog>}
+{site.metrikaId && <div class="cookie" hidden><p>Можно включить Яндекс Метрику для статистики? Подробнее в <a href={u('/privacy-policy')}>Политике конфиденциальности</a>.</p><button class="btn" data-cookie="1">Принять</button><button class="link" data-cookie="0">Отклонить</button></div>}
+<script>import '../scripts/app.ts';</script>
+</body></html>

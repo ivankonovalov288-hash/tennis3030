@@ -1,0 +1,9 @@
+---
+import { coaches } from '../data/site';
+import { u } from '../data/url';
+---
+{coaches.length > 0 && <section id="coaches" class="light"><div class="container reveal"><p class="eyebrow">Тренеры</p><h2>С кем вы выйдете на корт</h2>
+  <div class="coaches">{coaches.map(c => <article class="coach">
+    <div class="photo">{c.photo ? <img src={u(c.photo)} alt={c.name} loading="lazy"/> : <svg viewBox="0 0 300 300" aria-hidden="true"><rect width="300" height="300" fill="#2367b5"/><path d="M0 235H300M150 235V300" stroke="#fff" stroke-width="4" opacity=".7"/><circle cx="150" cy="115" r="48" fill="#0b2545"/><path d="M55 300q0-120 95-120t95 120Z" fill="#0b2545"/><circle cx="245" cy="65" r="18" fill="#d4f23f"/></svg>}</div>
+    <div class="info"><h3>{c.name}</h3><p class="role">{c.role}</p><ul>{c.facts.map(f => <li>{f}</li>)}</ul><a class="btn" href={u('/#quiz')}>Записаться на пробную</a></div>
+  </article>)}</div></div></section>}

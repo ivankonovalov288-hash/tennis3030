@@ -1,0 +1,16 @@
+---
+// Фото первого экрана: вертикальное для телефонов, горизонтальное для остальных
+import { getImage } from 'astro:assets';
+import desk from '../assets/photos/hero.jpg';
+import mob from '../assets/photos/hero-mobile.jpg';
+const set = async (src: ImageMetadata, widths: number[], format: 'avif' | 'webp' | 'jpg') => (await getImage({ src, widths, format })).srcSet.attribute;
+const dw = [960, 1280, 1600, 2000], mw = [480, 768];
+const fallback = await getImage({ src: desk, width: 1600, format: 'jpg' });
+---
+<picture>
+  <source media="(max-width: 600px)" type="image/avif" srcset={await set(mob, mw, 'avif')} sizes="100vw"/>
+  <source media="(max-width: 600px)" type="image/webp" srcset={await set(mob, mw, 'webp')} sizes="100vw"/>
+  <source type="image/avif" srcset={await set(desk, dw, 'avif')} sizes="100vw"/>
+  <source type="image/webp" srcset={await set(desk, dw, 'webp')} sizes="100vw"/>
+  <img class="hero-img" src={fallback.src} alt="" width="2000" height="1120" loading="eager" fetchpriority="high" decoding="async"/>
+</picture>

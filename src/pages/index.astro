@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Art from '../components/Art.astro';
+import Photo from '../components/Photo.astro';
+import HeroImage from '../components/HeroImage.astro';
+import Icon from '../components/Icon.astro';
+import Quiz from '../components/Quiz.astro';
+import Coaches from '../components/Coaches.astro';
+import Prices from '../components/Prices.astro';
+import { site, show, promos, formats, steps, faq, reviews, reviewsUrl } from '../data/site';
+import { u, tel } from '../data/url';
+const slides = ['clay', 'evening', 'day', 'morning'];
+const galleryAlt = ['Игрок готовится к подаче на грунтовом корте', 'Игрок поднимает мяч ракеткой', 'Подача на корте в солнечный день', 'Тени двух игроков и корзина мячей на корте'];
+const contacts = [['telegram', 'Связь в Telegram', 'Написать в Telegram', site.telegram], ['max', 'Связь в MAX', 'Написать в MAX', site.max], ['whatsapp', 'Связь в WhatsApp', 'Написать в WhatsApp', site.whatsapp]];
+const players = [[[620, 210]], [[590, 110], [590, 310]], [[500, 100], [640, 150], [640, 270], [500, 320]]];
+---
+<Base popup>
+<section class="hero"><HeroImage/><div class="container">
+  <span class="pill">Теннис для взрослых</span>
+  <h1>Выходите на корт с нуля — <b>или играйте увереннее</b></h1>
+  <div class="acts"><a class="btn" href="#quiz">Подобрать тренировку</a>{show.promo && <a class="sale" href="#promo"><Icon name="bolt"/>Календарь скидок</a>}</div>
+</div></section>
+
+<section class="teaser"><div class="container"><span class="pill"><Icon name="bolt" size={16}/>Для тех, кто пройдёт квиз</span><h2>Ответьте на 3 вопроса и запишитесь на пробную</h2><span class="perk"><Icon name="gift"/>{site.quizGift}</span><span class="perk"><Icon name="check"/>Формат под ваш уровень</span></div></section>
+
+<Quiz/>
+
+{show.promo && <section id="promo" class="promo"><Photo name="promo" art="high" sizes="65vw"/><div class="container"><h2>Выгодные будни</h2><p>Каждый день — свой повод выйти на корт</p>
+  <div class="days">{promos.map((x, i) => <article data-day={i + 1}><h3>{x.day}</h3><p class="tag">{x.tag}</p><p class="val">{x.value}</p><p class="note">{x.note}</p></article>)}</div>
+  <p class="fine">{site.draft ? 'Условия и размер акций уточняются' : 'По предварительной записи'}</p></div></section>}
+
+<section class="light"><div class="container reveal"><p class="eyebrow">Атмосфера</p><h2>Корт, на который хочется вернуться</h2>
+  <div data-carousel role="group" aria-label="Галерея"><div class="stage">{slides.map((k, i) => <figure class="slide"><Photo name={`gallery-${i + 1}`} art={k} alt={galleryAlt[i]}/></figure>)}</div>
+  <div class="ctrl"><button type="button" data-prev aria-label="Предыдущее">‹</button><div class="dots">{slides.map((_, i) => <button type="button" aria-label={`Изображение ${i + 1}`}></button>)}</div><button type="button" data-next aria-label="Следующее">›</button></div></div>
+  <p class="center"><a class="btn" href="#quiz">Подобрать тренировку</a></p></div></section>
+
+<section><div class="container reveal"><p class="eyebrow">Первое занятие</p><h2>Как проходит пробная тренировка</h2><ol class="steps">{steps.map((s, i) => <li><b>0{i + 1}</b>{s}</li>)}</ol></div></section>
+
+<Coaches/>
+
+<section id="formats" class="deep"><div class="container"><p class="eyebrow">Форматы</p><h2>Выберите формат на корте</h2><p class="lede">Нажмите на игроков на схеме или на формат в списке.</p>
+  <div class="formats" data-tabs>
+    <div class="map"><svg viewBox="0 0 760 420" aria-hidden="true"><rect x="60" y="40" width="640" height="340" fill="#2367b5"/><g fill="none" stroke="#fff" stroke-width="3"><rect x="60" y="40" width="640" height="340"/><path d="M60 82H700M60 338H700M208 82V338M552 82V338M208 210H552"/></g><path d="M380 20V400" stroke="#071a35" stroke-width="8"/>
+      {players.map((list, i) => <g data-pick={i}>{list.map(([x, y]) => <><path d={`M130 210Q${(130 + x) / 2} ${y - 90} ${x} ${y}`} fill="none" stroke={formats[i].color} stroke-width="4" stroke-dasharray={i === 1 ? '10 8' : i === 2 ? '3 9' : undefined} stroke-linecap="round"/><circle cx={x} cy={y} r="18" fill={formats[i].color}/></>)}</g>)}
+      <circle cx="130" cy="210" r="18" fill="#fff"/><text x="130" y="252" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Тренер</text></svg></div>
+    <div><div class="flist" role="tablist" aria-orientation="vertical" aria-label="Формат">{formats.map((f, i) => <button type="button" role="tab" id={'ft-' + f.id} aria-controls={'fp-' + f.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--c:${f.color}`}>{f.title}</button>)}</div>
+      {formats.map((f, i) => <div class="fpanel" role="tabpanel" id={'fp-' + f.id} aria-labelledby={'ft-' + f.id} hidden={i > 0}><p>{f.text}</p><small>{f.meta}</small><a class="btn" href="#quiz">Выбрать</a></div>)}</div>
+  </div></div></section>
+
+<Prices/>
+
+{show.video && <section><div class="container reveal"><div class="boxed split"><div><h2>Так проходит тренировка</h2><p class="lede">Разминка, удары, розыгрыши и понятный план на следующее занятие.</p><div class="row"><a class="btn" href="#quiz">Хочу на пробную</a></div></div>
+  <div class="media">{site.videoEmbed ? <iframe src={site.videoEmbed} title="Видео тренировки" loading="lazy" allowfullscreen></iframe> : <><Photo name="video" art="lvl3"/><span>Здесь будет видео</span></>}</div></div></div></section>}
+
+{show.corporate && <section class="light"><div class="container reveal split"><div><p class="eyebrow">Для компаний</p><h2>Теннисный день для команды</h2><p class="lede">Мини-турнир, мастер-класс и игра для новичков и тех, кто уже держал ракетку.</p><div class="row"><a class="btn" href={u('/events')}>Узнать о корпоративах</a></div></div><div class="media"><Photo name="corporate" art="weekend" alt="Корпоративная игра на корте"/></div></div></section>}
+
+<section id="certificate" class="deep"><div class="container reveal split"><div><p class="eyebrow">Подарок</p><h2>Сертификат на тренировку</h2><p class="lede">Первое занятие, серия тренировок или сплит на двоих.</p><div class="row"><a class="btn" href={u('/gift#order')}>Оставить заявку</a><a class="btn alt" href={u('/gift')}>Узнать подробнее</a></div></div><div class="voucher"><Photo name="certificate" art="gift"/><div><small>Подарочный сертификат</small>Тренировка по теннису</div></div></div></section>
+
+{reviews.length > 0 && <section id="reviews" class="light"><div class="container"><p class="eyebrow">Отзывы</p><h2>Ученики о нас</h2><div class="reviews">{reviews.map(r => <article><b>{r.name}</b><p>{r.text}</p></article>)}</div>{reviewsUrl && <p class="center"><a class="link" href={reviewsUrl}>Все отзывы →</a></p>}</div></section>}
+
+<section><div class="container"><p class="eyebrow">FAQ</p><h2>Частые вопросы</h2><div class="row"><a class="btn" href="#quiz">Разобрались — пройти квиз</a></div><div class="faq">{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
+
+<section id="contacts" class="light"><div class="container contacts"><div><p class="eyebrow">Контакты</p><h2>Ждём вас на корте</h2><div class="clist">
+  <a class="citem" href={tel(site.phone)}><Icon name="phone" size={26}/><span><small>Телефон</small>{site.phone}</span></a>
+  {contacts.map(([i, t, b, h]) => h ? <a class="citem" href={h}><Icon name={i} size={26}/><span><small>{t}</small>{b}</span></a> : site.draft && <div class="citem"><Icon name={i} size={26}/><span><small>{t}</small>Ссылка уточняется</span></div>)}
+  <div class="citem"><Icon name="pin" size={26}/><span><small>Адрес</small>{site.address}</span></div></div></div>
+  <div class="place">{site.mapEmbed ? <iframe src={site.mapEmbed} title="Карта" loading="lazy"></iframe> : <><Art kind="high"/><span>Карта появится вместе с адресом</span></>}</div></div></section>
+</Base>

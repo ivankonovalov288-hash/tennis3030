@@ -1,0 +1,15 @@
+---
+import { prices, site } from '../data/site';
+import { u } from '../data/url';
+import PlanCard from './PlanCard.astro';
+const { all = false } = Astro.props;
+---
+<section id="prices" class="light"><div class="container">
+  <p class="eyebrow">Цены</p>{all ? <h1>Цены на занятия</h1> : <h2>Выберите формат и стоимость</h2>}
+  {site.draft && <p class="lede">Цены уточняются: сейчас на их месте нули.</p>}
+  {all ? prices.map(g => <><h2 class="group-title">{g.title}</h2><div class="plans">{g.plans.map(x => <PlanCard x={x}/>)}</div></>) : <div data-tabs>
+    <div class="tabs" role="tablist" aria-label="Форматы занятий">{prices.map((g, i) => <button type="button" role="tab" id={'t-' + g.id} aria-controls={'p-' + g.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{g.title}</button>)}</div>
+    {prices.map((g, i) => <div class="plans" role="tabpanel" id={'p-' + g.id} aria-labelledby={'t-' + g.id} hidden={i > 0}>{g.plans.map(x => <PlanCard x={x}/>)}</div>)}
+    <p class="center"><a class="link" href={u('/prices')}>Весь прайс на одной странице →</a></p>
+  </div>}
+</div></section>

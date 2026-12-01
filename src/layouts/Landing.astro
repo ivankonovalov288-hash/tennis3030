@@ -1,0 +1,12 @@
+---
+import Base from './Base.astro';
+import Photo from '../components/Photo.astro';
+import LeadForm from '../components/LeadForm.astro';
+interface Props { title: string; lede: string; art: string; heading: string; source: string; cards: [string, string][] }
+const { title, lede, art, heading, source, cards } = Astro.props;
+---
+<Base title={title} description={lede}>
+<section class="page-hero"><Photo name={`page-${source}`} art={art} sizes="100vw" eager/><div class="container"><h1>{title}</h1><p class="lede">{lede}</p><div class="row"><a class="btn" href="#order">Оставить заявку</a></div></div></section>
+<section class="light"><div class="container"><h2>{heading}</h2><div class="cards">{cards.map(([t, d]) => <article class="card"><h3>{t}</h3><p>{d}</p></article>)}</div></div></section>
+<section id="order"><div class="container split"><div><h2>Обсудим детали</h2><p class="lede">Оставьте телефон. Расскажем об условиях и стоимости.</p></div><LeadForm source={source} types={cards.map(c => c[0])}/></div></section>
+</Base>

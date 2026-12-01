@@ -1,0 +1,6 @@
+---
+import Icon from './Icon.astro';
+import { u } from '../data/url';
+const { x } = Astro.props;
+---
+<article class:list={['plan', { hit: x.hit }]}>{x.hit && <span class="hit-tag">Советуем</span>}<h3>{x.name}</h3><p class="price">{x.price}</p><p class="unit">{x.unit}</p><ul>{x.items.map((t: string) => <li><Icon name="check" size={18}/>{t}</li>)}</ul><a class="btn" href={u('/#quiz')}>Записаться</a></article>

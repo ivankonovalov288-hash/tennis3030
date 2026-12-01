@@ -1,0 +1,6 @@
+---
+import Base from '../../layouts/Base.astro';
+import { u } from '../../data/url';
+const posts: any[] = Object.entries(import.meta.glob('./*.md', { eager: true })).map(([f, m]: any) => ({ slug: f.slice(2, -3), ...m.frontmatter }));
+---
+<Base title="Блог" description="Статьи о теннисе для взрослых."><section class="light"><div class="container"><p class="eyebrow">Блог</p><h1>О теннисе простыми словами</h1><div class="cards">{posts.map(p => <a class="card" href={u('/blog/' + p.slug)}><h2>{p.title}</h2><p>{p.description}</p></a>)}</div></div></section></Base>
