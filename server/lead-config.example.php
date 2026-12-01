@@ -11,5 +11,5 @@ return [
     'bot_token' => 'ВСТАВЬТЕ_ТОКЕН_ОТ_BOTFATHER',
     'chat_id' => 'ВСТАВЬТЕ_ID_ЧАТА', // у группы начинается с минуса, например -1001234567890
     // необязательно: пересыльщик на VPS, если с хостинга api.telegram.org недоступен
-    // 'telegram_api' => 'https://tg.tennis3030.ru/СЕКРЕТНЫЙ_ПУТЬ',
+    // 'telegram_api' => 'https://tg.tennis3030.online/СЕКРЕТНЫЙ_ПУТЬ',
 ];
