@@ -98,6 +98,33 @@ function lead_handle(string $method, string $origin, string $ip, string $raw, ar
     return $out($sent ? 200 : 502, $sent);
 }
 
+/** Запрос к Telegram API без отправки сообщений. Возвращает [дошёл ли запрос, ответ Telegram или текст ошибки]. */
+function lead_tg_call(string $token, string $method, array $params = []): array {
+    $url = 'https://api.telegram.org/bot' . $token . '/' . $method . ($params ? '?' . http_build_query($params) : '');
+    $ctx = stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]);
+    $res = @file_get_contents($url, false, $ctx);
+    if ($res === false) { $e = error_get_last(); return [false, preg_replace('/bot[0-9]+:[\w-]+/', 'bot***', $e['message'] ?? 'нет ответа')]; }
+    return [true, json_decode($res, true)];
+}
+
+/** Самопроверка ?diag=1: токен, связь с Telegram и доступ бота к чату. Ничего не отправляет в чат и не показывает секреты. */
+function lead_diag(array $cfg): array {
+    $r = ['config' => !empty($cfg['allowed_origins']), 'token_set' => ($cfg['bot_token'] ?? '') !== '' && strpos((string)$cfg['bot_token'], 'ВСТАВЬТЕ') === false,
+        'chat_set' => ($cfg['chat_id'] ?? '') !== '', 'php' => PHP_VERSION, 'url_fopen' => (bool)ini_get('allow_url_fopen'), 'openssl' => extension_loaded('openssl')];
+    if (!$r['token_set']) return $r;
+    [$reach, $me] = lead_tg_call((string)$cfg['bot_token'], 'getMe');
+    $r['telegram_reachable'] = $reach;
+    if (!$reach) { $r['network_error'] = $me; return $r; }
+    $r['token_ok'] = ($me['ok'] ?? false) === true;
+    $r['bot'] = $me['result']['username'] ?? ($me['description'] ?? null);
+    if (!$r['token_ok'] || !$r['chat_set']) return $r;
+    [, $chat] = lead_tg_call((string)$cfg['bot_token'], 'getChat', ['chat_id' => $cfg['chat_id']]);
+    $r['chat_ok'] = ($chat['ok'] ?? false) === true;
+    $r['chat'] = $r['chat_ok'] ? ($chat['result']['type'] ?? '') . ': ' . ($chat['result']['title'] ?? '') : ($chat['description'] ?? null);
+    if (!$r['chat_ok'] && isset($chat['parameters']['migrate_to_chat_id'])) $r['chat_moved_to'] = $chat['parameters']['migrate_to_chat_id'];
+    return $r;
+}
+
 // Запуск на хостинге (в тестах этот блок пропускается)
 if (PHP_SAPI !== 'cli') {
     // настройки ищутся выше папки сайта; запасной вариант — рядом с lead.php (его закрывает .htaccess)
@@ -109,6 +136,11 @@ if (PHP_SAPI !== 'cli') {
     header('X-Lead-Config: ' . (is_array($cfg) && !empty($cfg['allowed_origins']) ? 'ok' : 'missing'));
     $cfg = is_array($cfg) ? $cfg : [];
     $cfg += ['allowed_origins' => [], 'bot_token' => '', 'chat_id' => '', 'rate_file' => sys_get_temp_dir() . '/lead-rate-' . md5(__DIR__) . '.json'];
+    if (($_GET['diag'] ?? '') === '1') {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(lead_diag($cfg), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        exit;
+    }
     [$code, $headers, $body] = lead_handle(
         $_SERVER['REQUEST_METHOD'] ?? 'GET', $_SERVER['HTTP_ORIGIN'] ?? '', $_SERVER['REMOTE_ADDR'] ?? '',
         (string)file_get_contents('php://input'), $cfg, 'lead_send_telegram', time()
