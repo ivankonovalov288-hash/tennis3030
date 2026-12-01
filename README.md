@@ -26,7 +26,15 @@
 Старые A-записи REG.RU (заглушка «домен припаркован») удалить. Для защиты от перехвата домена — подтвердить его в GitHub: Settings профиля → Pages → Add a domain (TXT-запись).
 3. Settings → Secrets and variables → Actions → Variables: `PUBLIC_LEAD_ENDPOINT` — адрес функции.
 
-## Заявки (Yandex Cloud)
-Функция Node.js 22, вход `index.handler`, файл `functions/index.mjs`, таймаут 10 с, публичный вызов.
-Переменные: `ALLOWED_ORIGINS` (`https://tennis3030.ru,https://www.tennis3030.ru`), `CHAT_ID`, секрет `BOT_TOKEN` из Lockbox. Токен не хранить в репозитории.
-Заявка целиком (телефон, имя, ответы квиза) приходит в чат `CHAT_ID`. Копии нет: если бот недоступен, посетитель увидит ошибку и предложение позвонить.
+## Заявки (хостинг REG.RU → Telegram)
+Посредник `server/lead.php` принимает заявку с сайта и пересылает её в чат. Токен бота хранится только на хостинге.
+
+1. Бот: в @BotFather `/newbot`, токен сохранить у себя. Добавить бота в чат заявок.
+2. ID чата: написать в чате любое сообщение, открыть в браузере `https://api.telegram.org/bot<ТОКЕН>/getUpdates`, взять `"chat":{"id":-100...}`. Если пусто — отправить в чат `/start@имя_бота` и обновить страницу.
+3. Хостинг REG.RU → панель хостинга → сайт `tennis3030.online` → включить бесплатный SSL (Let's Encrypt).
+4. Файловый менеджер, папка сайта `www/tennis3030.online`: загрузить `server/lead.php` и `server/.htaccess`.
+5. На два уровня выше `lead.php` (рядом с папкой `www`) создать `lead-config.php` по образцу `server/lead-config.example.php`, вписать токен и ID чата. Этот файл не публикуется и не лежит в репозитории.
+6. GitHub → Settings → Secrets and variables → Actions → Variables: `PUBLIC_LEAD_ENDPOINT` = `https://tennis3030.online/lead.php`, затем перезапустить публикацию.
+7. Отправить тестовую заявку с сайта.
+
+`.htaccess` перенаправляет всё остальное на tennis3030.online на основной домен tennis3030.ru.

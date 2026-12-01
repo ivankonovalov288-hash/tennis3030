@@ -1,0 +1,10 @@
+# tennis3030.online: всё, кроме приёма заявок, ведёт на основной сайт
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/lead\.php$
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteRule ^ https://tennis3030.ru%{REQUEST_URI} [R=301,L]
+
+# не отдавать служебные файлы
+<FilesMatch "^(\.|lead-config|lead-rate|test)">
+  Require all denied
+</FilesMatch>
