@@ -64,10 +64,13 @@ function lead_rate_ok(string $file, string $ip, int $now): bool {
     return $ok;
 }
 
+// Адрес Telegram API. С хостинга REG.RU api.telegram.org недоступен, поэтому в lead-config.php можно указать пересыльщик на VPS (telegram_api).
+$GLOBALS['TG_API'] = 'https://api.telegram.org';
+
 function lead_send_telegram(string $token, string $chat, string $text): bool {
     $body = json_encode(['chat_id' => $chat, 'text' => $text, 'parse_mode' => 'HTML', 'link_preview_options' => ['is_disabled' => true]]);
     $ctx = stream_context_create(['http' => ['method' => 'POST', 'header' => "Content-Type: application/json\r\n", 'content' => $body, 'timeout' => 8, 'ignore_errors' => true]]);
-    $res = @file_get_contents('https://api.telegram.org/bot' . $token . '/sendMessage', false, $ctx);
+    $res = @file_get_contents($GLOBALS['TG_API'] . '/bot' . $token . '/sendMessage', false, $ctx);
     $json = $res ? json_decode($res, true) : null;
     return is_array($json) && ($json['ok'] ?? false) === true;
 }
@@ -100,17 +103,17 @@ function lead_handle(string $method, string $origin, string $ip, string $raw, ar
 
 /** Запрос к Telegram API без отправки сообщений. Возвращает [дошёл ли запрос, ответ Telegram или текст ошибки]. */
 function lead_tg_call(string $token, string $method, array $params = []): array {
-    $url = 'https://api.telegram.org/bot' . $token . '/' . $method . ($params ? '?' . http_build_query($params) : '');
+    $url = $GLOBALS['TG_API'] . '/bot' . $token . '/' . $method . ($params ? '?' . http_build_query($params) : '');
     $ctx = stream_context_create(['http' => ['timeout' => 8, 'ignore_errors' => true]]);
     $res = @file_get_contents($url, false, $ctx);
-    if ($res === false) { $e = error_get_last(); return [false, preg_replace('/bot[0-9]+:[\w-]+/', 'bot***', $e['message'] ?? 'нет ответа')]; }
+    if ($res === false) { $e = error_get_last(); return [false, preg_replace(['/bot[0-9]+:[\w-]+/', '#https?://[^\s)]+#'], ['bot***', '***'], $e['message'] ?? 'нет ответа')]; }
     return [true, json_decode($res, true)];
 }
 
 /** Самопроверка ?diag=1: токен, связь с Telegram и доступ бота к чату. Ничего не отправляет в чат и не показывает секреты. */
 function lead_diag(array $cfg): array {
     $r = ['config' => !empty($cfg['allowed_origins']), 'token_set' => ($cfg['bot_token'] ?? '') !== '' && strpos((string)$cfg['bot_token'], 'ВСТАВЬТЕ') === false,
-        'chat_set' => ($cfg['chat_id'] ?? '') !== '', 'php' => PHP_VERSION, 'url_fopen' => (bool)ini_get('allow_url_fopen'), 'openssl' => extension_loaded('openssl')];
+        'chat_set' => ($cfg['chat_id'] ?? '') !== '', 'via_vps' => $GLOBALS['TG_API'] !== 'https://api.telegram.org', 'php' => PHP_VERSION, 'url_fopen' => (bool)ini_get('allow_url_fopen'), 'openssl' => extension_loaded('openssl')];
     if (!$r['token_set']) return $r;
     [$reach, $me] = lead_tg_call((string)$cfg['bot_token'], 'getMe');
     $r['telegram_reachable'] = $reach;
@@ -136,6 +139,7 @@ if (PHP_SAPI !== 'cli') {
     header('X-Lead-Config: ' . (is_array($cfg) && !empty($cfg['allowed_origins']) ? 'ok' : 'missing'));
     $cfg = is_array($cfg) ? $cfg : [];
     $cfg += ['allowed_origins' => [], 'bot_token' => '', 'chat_id' => '', 'rate_file' => sys_get_temp_dir() . '/lead-rate-' . md5(__DIR__) . '.json'];
+    if (!empty($cfg['telegram_api'])) $GLOBALS['TG_API'] = rtrim((string)$cfg['telegram_api'], '/');
     if (($_GET['diag'] ?? '') === '1') {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(lead_diag($cfg), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);

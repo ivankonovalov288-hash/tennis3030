@@ -38,3 +38,11 @@
 7. Отправить тестовую заявку с сайта.
 
 `.htaccess` перенаправляет всё остальное на tennis3030.online на основной домен tennis3030.ru.
+
+### VPS: пересыльщик к Telegram
+С хостинга REG.RU `api.telegram.org` недоступен (таймаут), поэтому запросы идут через VPS в Нидерландах: хостинг → `https://tg.tennis3030.ru/<секрет>/` → Telegram.
+Готовый конфиг nginx и строка для `lead-config.php` с секретным путём лежат в папке `для-хостинга` (в репозиторий не попадает).
+1. REG.RU, зона tennis3030.ru: запись `A`, имя `tg`, значение — IP VPS.
+2. На VPS (Debian/Ubuntu): `apt install nginx certbot`, затем `certbot certonly --webroot -w /var/www/html -d tg.tennis3030.ru`.
+3. Конфиг — в `/etc/nginx/sites-available/tg-relay`, ссылка в `sites-enabled`, `nginx -t && systemctl reload nginx`.
+4. В `lead-config.php` на хостинге добавить строку `telegram_api`, проверить `https://tennis3030.online/lead.php?diag=1`.
