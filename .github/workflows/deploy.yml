@@ -26,8 +26,7 @@ jobs:
         uses: actions/configure-pages@v5
       - run: npm ci && npm test && npm run build
         env:
-          SITE_URL: ${{ steps.p.outputs.origin }}
-          BASE_PATH: ${{ steps.p.outputs.base_path }}
+          # сайт на своём домене tennis3030.ru (адрес задан в astro.config.mjs)
           PUBLIC_LEAD_ENDPOINT: ${{ vars.PUBLIC_LEAD_ENDPOINT }}
       - uses: actions/upload-pages-artifact@v3
         with:
