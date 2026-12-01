@@ -3,7 +3,7 @@ const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let busy = false; // человек уже проходит квиз или заполняет форму
 
-// цели Метрики: отправляются, только если счётчик загружен (после согласия на cookie)
+// цели Метрики (счётчик подключается в Base.astro)
 const goal = (name: string, params?: Record<string, unknown>) => {
   const ym = (window as any).ym, id = document.body.dataset.metrika;
   if (ym && id) ym(+id, 'reachGoal', name, params);
@@ -159,20 +159,11 @@ if (pop) {
   pop.onclick = e => { if (e.target === pop) pop.close(); };
 }
 
-// cookie и метрика: счётчик грузится только после согласия
+// плашка о cookie: Метрика работает всегда (код в Base.astro), плашка только сообщает
 const ck = $('.cookie');
 if (ck) {
-  const load = () => {
-    const w = window as any;
-    w.ym = w.ym || function () { (w.ym.a = w.ym.a || []).push(arguments); };
-    w.ym.l = Date.now();
-    const s = document.createElement('script');
-    s.async = true; s.src = 'https://mc.yandex.ru/metrika/tag.js';
-    document.head.append(s);
-    w.ym(+document.body.dataset.metrika!, 'init', { clickmap: true, trackLinks: true });
-  };
-  let v: string | null = null;
-  try { v = localStorage.getItem('cookie'); } catch {}
-  if (v === '1') load(); else if (v === null) ck.hidden = false;
-  $$('[data-cookie]', ck).forEach(b => { b.onclick = () => { try { localStorage.setItem('cookie', b.dataset.cookie!); } catch {} ck.hidden = true; if (b.dataset.cookie === '1') load(); }; });
+  let seen = false;
+  try { seen = !!localStorage.getItem('cookie'); } catch {}
+  ck.hidden = seen;
+  $('[data-cookie]', ck)!.onclick = () => { try { localStorage.setItem('cookie', '1'); } catch {} ck.hidden = true; };
 }

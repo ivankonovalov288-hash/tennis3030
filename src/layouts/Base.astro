@@ -31,6 +31,13 @@ const nav2 = [['Блог', '/blog'], ...(reviews.length ? [['Отзывы', '/#r
 <link rel="icon" type="image/svg+xml" href={u('/favicon.svg')}/><link rel="apple-touch-icon" href={u('/apple-touch-icon.png')}/><link rel="manifest" href={u('/site.webmanifest')}/>
 {!site.draft && Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL.replace(/\/$/, '') && <script type="application/ld+json" set:html={JSON.stringify(ld)}/>}
 <script is:inline>document.documentElement.classList.add('js')</script>
+{site.metrikaId && <script is:inline define:vars={{ id: +site.metrikaId }}>
+(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();
+for (var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r){return;}}
+k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id='+id,'ym');
+ym(id,'init',{ssr:true,webvisor:true,clickmap:true,trackLinks:true,accurateTrackBounce:true});
+</script>}
 </head><body data-endpoint={import.meta.env.PUBLIC_LEAD_ENDPOINT || site.leadEndpoint} data-metrika={site.metrikaId} data-phone={site.phone}>
 <a class="skip" href="#main">К содержанию</a>
 <header class="site-header"><div class="capsule">
@@ -45,6 +52,7 @@ const nav2 = [['Блог', '/blog'], ...(reviews.length ? [['Отзывы', '/#r
 <div class="container foot small"><span>© {new Date().getFullYear()} {site.legalName}</span><a href={u('/privacy-policy')}>Политика конфиденциальности</a></div></footer>
 {site.draft && <p class="draft">Черновик: данные-заглушки</p>}
 {popup && <dialog id="popup" aria-labelledby="pop-t"><button class="x" type="button" aria-label="Закрыть">×</button><Photo name="popup" art="evening" sizes="420px" alt="Новак Джокович в падении тянется к мячу у сетки"/><div><h2 id="pop-t">Даже Джокович иногда не дотягивается. А до пробной тренировки — один клик</h2><a class="btn" href="#quiz">Подобрать тренировку</a></div></dialog>}
-{site.metrikaId && <div class="cookie" hidden><p>Можно включить Яндекс Метрику для статистики? Подробнее в <a href={u('/privacy-policy')}>Политике конфиденциальности</a>.</p><button class="btn" data-cookie="1">Принять</button><button class="link" data-cookie="0">Отклонить</button></div>}
+{site.metrikaId && <><noscript><div><img src={`https://mc.yandex.ru/watch/${site.metrikaId}`} style="position:absolute;left:-9999px" alt=""/></div></noscript>
+<div class="cookie" hidden><p>Сайт использует cookie и Яндекс Метрику для статистики. Продолжая пользоваться сайтом, вы соглашаетесь с этим. Подробнее в <a href={u('/privacy-policy')}>Политике конфиденциальности</a>.</p><button class="btn" data-cookie>Понятно</button></div></>}
 <script>import '../scripts/app.ts';</script>
 </body></html>
