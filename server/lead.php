@@ -110,7 +110,7 @@ function lead_tg_call(string $token, string $method, array $params = []): array 
     return [true, json_decode($res, true)];
 }
 
-/** Самопроверка ?diag=1: токен, связь с Telegram и доступ бота к чату. Ничего не отправляет в чат и не показывает секреты. */
+/** Самопроверка ?diag=<diag_key>: токен, связь с Telegram и доступ бота к чату. Ничего не отправляет в чат и не показывает секреты. */
 function lead_diag(array $cfg): array {
     $r = ['config' => !empty($cfg['allowed_origins']), 'token_set' => ($cfg['bot_token'] ?? '') !== '' && strpos((string)$cfg['bot_token'], 'ВСТАВЬТЕ') === false,
         'chat_set' => ($cfg['chat_id'] ?? '') !== '', 'via_vps' => $GLOBALS['TG_API'] !== 'https://api.telegram.org', 'php' => PHP_VERSION, 'url_fopen' => (bool)ini_get('allow_url_fopen'), 'openssl' => extension_loaded('openssl')];
@@ -140,7 +140,9 @@ if (PHP_SAPI !== 'cli') {
     $cfg = is_array($cfg) ? $cfg : [];
     $cfg += ['allowed_origins' => [], 'bot_token' => '', 'chat_id' => '', 'rate_file' => sys_get_temp_dir() . '/lead-rate-' . md5(__DIR__) . '.json'];
     if (!empty($cfg['telegram_api'])) $GLOBALS['TG_API'] = rtrim((string)$cfg['telegram_api'], '/');
-    if (($_GET['diag'] ?? '') === '1') {
+    // самопроверка только по ключу из lead-config.php ('diag_key'); без ключа выключена
+    $diagKey = (string)($cfg['diag_key'] ?? '');
+    if ($diagKey !== '' && is_string($_GET['diag'] ?? null) && hash_equals($diagKey, $_GET['diag'])) {
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(lead_diag($cfg), JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
         exit;

@@ -45,4 +45,4 @@
 1. Зона tennis3030.online (DNS хостинга REG.RU): запись `A`, имя `tg`, значение — IP VPS.
 2. На VPS (Debian/Ubuntu): `apt install nginx certbot`, затем `certbot certonly --webroot -w /var/www/html -d tg.tennis3030.online`.
 3. Конфиг — в `/etc/nginx/sites-available/tg-relay`, ссылка в `sites-enabled`, `nginx -t && systemctl reload nginx`.
-4. В `lead-config.php` на хостинге добавить строку `telegram_api`, проверить `https://tennis3030.online/lead.php?diag=1`.
+4. В `lead-config.php` на хостинге добавить строку `telegram_api`, проверить через самопроверку `https://tennis3030.online/lead.php?diag=<diag_key>` (ключ `diag_key` задаётся в `lead-config.php`, без него самопроверка выключена).
