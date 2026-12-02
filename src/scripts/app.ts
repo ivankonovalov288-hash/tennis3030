@@ -141,18 +141,16 @@ $$('[data-carousel]').forEach(root => {
 const today = new Date().getDay();
 $$('[data-day]').forEach(e => { if (+e.dataset.day! === today) e.classList.add('today'); });
 
-// всплывающее окно: один раз за визит, не мешает заполнять квиз
+// всплывающее окно: при каждом открытии главной, не мешает заполнять квиз
 const pop = $<HTMLDialogElement>('#popup');
 if (pop) {
   let seen = false;
-  try { seen = !!sessionStorage.getItem('pop'); } catch {}
   const open = () => {
     if (seen || busy || nav.classList.contains('open')) return;
     seen = true;
-    try { sessionStorage.setItem('pop', '1'); } catch {}
     pop.showModal();
   };
-  setTimeout(open, 45000);
+  setTimeout(open, 15000);
   document.addEventListener('mouseout', e => { if (!e.relatedTarget && e.clientY <= 0) open(); });
   $('.x', pop)!.onclick = () => pop.close();
   $('a', pop)!.onclick = () => pop.close();
