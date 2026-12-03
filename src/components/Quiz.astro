@@ -1,5 +1,6 @@
 ---
 import Art from './Art.astro';
+import Icon from './Icon.astro';
 import { Picture } from 'astro:assets';
 import { quiz, site } from '../data/site';
 import { u } from '../data/url';
@@ -20,7 +21,7 @@ const photos: Record<string, ImageMetadata> = { ...files, ...Object.fromEntries(
   </div>)}
   <div class="step" hidden>
     <h3 tabindex="-1">Куда прислать время пробной тренировки?</h3>
-    <p class="badge">{site.quizGift}</p>
+    <p class="badge"><Icon name="gift" size={18}/>{site.quizGift}</p>
     <form class="lead" data-lead="quiz" novalidate>
       <fieldset class="channels"><legend>Удобный способ связи</legend>{['WhatsApp', 'MAX', 'Telegram', 'Звонок'].map((c, i) => <label><input type="radio" name="channel" value={c} checked={i === 0}/><span>{c}</span></label>)}</fieldset>
       <label class="field">Ваш телефон<input type="tel" name="phone" autocomplete="tel" placeholder="+7 (___) ___-__-__" required aria-describedby="qe"/></label>

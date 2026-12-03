@@ -41,7 +41,7 @@ const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hid
   <rect width="400" height="300" fill="#123f78"/><rect x="25" y="45" width="350" height="210" fill="#2367b5"/>
   <g fill="none" stroke="#fff" stroke-width="2.5"><rect x="25" y="45" width="350" height="210"/><path d="M25 72H375M25 228H375M106 72V228M294 72V228M106 150H294"/></g>
   <path d="M200 30V270" stroke="#071a35" stroke-width="6"/>
-  {kind === 'any' ? <text x="200" y="190" text-anchor="middle" font-size="120" font-weight="800" fill="#d4f23f">?</text> :
+  {kind === 'any' ? <text x="200" y="190" text-anchor="middle" font-size="120" font-weight="500" fill="#d4f23f">?</text> :
   <g>{dots[kind].map(([x, y]) => <><path d={`M70 150Q${(70 + x) / 2} ${y - 60} ${x} ${y}`} fill="none" stroke="#d4f23f" stroke-width="2.5" stroke-dasharray="6 6"/><circle cx={x} cy={y} r="13" fill="#d4f23f"/></>)}<circle cx="70" cy="150" r="13" fill="#fff"/></g>}
 </svg>) : (
 <svg class={cls} viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" {...a11y}>

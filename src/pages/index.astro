@@ -9,6 +9,8 @@ import Coaches from '../components/Coaches.astro';
 import Prices from '../components/Prices.astro';
 import { site, show, promos, formats, steps, faq, reviews, reviewsUrl } from '../data/site';
 import { u, tel } from '../data/url';
+// шаги пробной считаются как очки в гейме
+const score = ['15', '30', '40', 'Гейм'];
 const slides = ['clay', 'evening', 'day', 'morning'];
 const galleryAlt = ['Игрок готовится к подаче на грунтовом корте', 'Игрок поднимает мяч ракеткой', 'Подача на корте в солнечный день', 'Тени двух игроков и корзина мячей на корте'];
 const contacts = [['telegram', 'Связь в Telegram', 'Написать в Telegram', site.telegram], ['max', 'Связь в MAX', 'Написать в MAX', site.max], ['whatsapp', 'Связь в WhatsApp', 'Написать в WhatsApp', site.whatsapp]];
@@ -16,12 +18,12 @@ const players = [[[620, 210]], [[590, 110], [590, 310]], [[500, 100], [640, 150]
 ---
 <Base popup>
 <section class="hero"><HeroImage/><div class="container">
-  <span class="pill">Теннисная школа {site.name}</span>
-  <h1>Теннис для взрослых: <b>от первой тренировки до уверенной игры</b></h1>
+  <p class="kicker">Теннисная школа {site.name}</p>
+  <h1>Теннис для взрослых: <span class="sub">от первой тренировки до уверенной игры</span></h1>
   <div class="acts"><a class="btn" href="#quiz">Подобрать тренировку</a>{show.promo && <a class="sale" href="#promo"><Icon name="bolt"/>Календарь скидок</a>}</div>
 </div></section>
 
-<section class="teaser"><div class="container"><span class="pill"><Icon name="bolt" size={16}/>Для тех, кто пройдёт квиз</span><h2>Ответьте на 3 вопроса и запишитесь на пробную</h2><span class="perk"><Icon name="gift"/>{site.quizGift}</span><span class="perk"><Icon name="check"/>Формат под ваш уровень</span></div></section>
+<section class="teaser"><div class="container"><p class="eyebrow">Для тех, кто пройдёт квиз</p><h2>Ответьте на 3 вопроса и запишитесь на пробную</h2><ul class="perks"><li><Icon name="gift" size={18}/>{site.quizGift}</li><li><Icon name="check" size={18}/>Формат под ваш уровень</li></ul></div></section>
 
 <Quiz/>
 
@@ -31,18 +33,18 @@ const players = [[[620, 210]], [[590, 110], [590, 310]], [[500, 100], [640, 150]
 
 <section class="light"><div class="container reveal"><p class="eyebrow">Атмосфера</p><h2>Корт, на который хочется вернуться</h2>
   <div data-carousel role="group" aria-label="Галерея"><div class="stage">{slides.map((k, i) => <figure class="slide"><Photo name={`gallery-${i + 1}`} art={k} alt={galleryAlt[i]}/></figure>)}</div>
-  <div class="ctrl"><button type="button" data-prev aria-label="Предыдущее">‹</button><div class="dots">{slides.map((_, i) => <button type="button" aria-label={`Изображение ${i + 1}`}></button>)}</div><button type="button" data-next aria-label="Следующее">›</button></div></div>
+  <div class="ctrl"><button type="button" data-prev aria-label="Предыдущее"><Icon name="left" size={18}/></button><div class="dots">{slides.map((_, i) => <button type="button" aria-label={`Изображение ${i + 1}`}></button>)}</div><button type="button" data-next aria-label="Следующее"><Icon name="right" size={18}/></button></div></div>
   <p class="center"><a class="btn" href="#quiz">Подобрать тренировку</a></p></div></section>
 
-<section><div class="container reveal"><p class="eyebrow">Первое занятие</p><h2>Как проходит пробная тренировка</h2><ol class="steps">{steps.map((s, i) => <li><b>0{i + 1}</b>{s}</li>)}</ol></div></section>
+<section><div class="container reveal"><p class="eyebrow">Первое занятие</p><h2>Как проходит пробная тренировка</h2><ol class="steps">{steps.map((s, i) => <li><b>{score[i]}</b>{s}</li>)}</ol></div></section>
 
 <Coaches/>
 
 <section id="formats" class="deep"><div class="container"><p class="eyebrow">Форматы</p><h2>Выберите формат на корте</h2><p class="lede">Нажмите на игроков на схеме или на формат в списке.</p>
   <div class="formats" data-tabs>
-    <div class="map"><svg viewBox="0 0 760 420" aria-hidden="true"><rect x="60" y="40" width="640" height="340" fill="#2367b5"/><g fill="none" stroke="#fff" stroke-width="3"><rect x="60" y="40" width="640" height="340"/><path d="M60 82H700M60 338H700M208 82V338M552 82V338M208 210H552"/></g><path d="M380 20V400" stroke="#071a35" stroke-width="8"/>
-      {players.map((list, i) => <g data-pick={i}>{list.map(([x, y]) => <><path d={`M130 210Q${(130 + x) / 2} ${y - 90} ${x} ${y}`} fill="none" stroke={formats[i].color} stroke-width="4" stroke-dasharray={i === 1 ? '10 8' : i === 2 ? '3 9' : undefined} stroke-linecap="round"/><circle cx={x} cy={y} r="18" fill={formats[i].color}/></>)}</g>)}
-      <circle cx="130" cy="210" r="18" fill="#fff"/><text x="130" y="252" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">Тренер</text></svg></div>
+    <div class="map"><svg viewBox="0 0 760 420" aria-hidden="true"><rect width="760" height="420" fill="#173f6e"/><rect x="60" y="40" width="640" height="340" fill="#2a68ad"/><g fill="none" stroke="#fff" stroke-width="3" opacity=".92"><rect x="60" y="40" width="640" height="340"/><path d="M60 82H700M60 338H700M208 82V338M552 82V338M208 210H552M60 210h10M690 210h10"/></g><path d="M380 26V394" stroke="#07111d" stroke-width="6" stroke-linecap="round"/><path d="M380 26V394" stroke="#fff" stroke-width="1.5" opacity=".7"/><circle cx="380" cy="26" r="5" fill="#07111d"/><circle cx="380" cy="394" r="5" fill="#07111d"/>
+      {players.map((list, i) => <g data-pick={i}>{list.map(([x, y]) => <><path d={`M130 210Q${(130 + x) / 2} ${y - 90} ${x} ${y}`} fill="none" stroke={formats[i].color} stroke-width="3" stroke-dasharray={i === 1 ? '10 8' : i === 2 ? '2 8' : undefined} stroke-linecap="round" opacity=".9"/><circle cx={x} cy={y} r="15" fill={formats[i].color} stroke="#07111d" stroke-opacity=".35" stroke-width="3"/></>)}</g>)}
+      <circle cx="130" cy="210" r="15" fill="#fff" stroke="#07111d" stroke-opacity=".35" stroke-width="3"/><text x="130" y="250" text-anchor="middle" fill="#fff" font-size="16" font-weight="500" font-family="inherit">Тренер</text></svg></div>
     <div><div class="flist" role="tablist" aria-orientation="vertical" aria-label="Формат">{formats.map((f, i) => <button type="button" role="tab" id={'ft-' + f.id} aria-controls={'fp-' + f.id} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} style={`--c:${f.color}`}>{f.title}</button>)}</div>
       {formats.map((f, i) => <div class="fpanel" role="tabpanel" id={'fp-' + f.id} aria-labelledby={'ft-' + f.id} hidden={i > 0}><p>{f.text}</p><small>{f.meta}</small><a class="btn" href="#quiz">Выбрать</a></div>)}</div>
   </div></div></section>
@@ -58,11 +60,11 @@ const players = [[[620, 210]], [[590, 110], [590, 310]], [[500, 100], [640, 150]
 
 {reviews.length > 0 && <section id="reviews" class="light"><div class="container"><p class="eyebrow">Отзывы</p><h2>Ученики о нас</h2><div class="reviews">{reviews.map(r => <article><b>{r.name}</b><p>{r.text}</p></article>)}</div>{reviewsUrl && <p class="center"><a class="link" href={reviewsUrl}>Все отзывы →</a></p>}</div></section>}
 
-<section><div class="container"><p class="eyebrow">FAQ</p><h2>Частые вопросы</h2><div class="row"><a class="btn" href="#quiz">Разобрались — пройти квиз</a></div><div class="faq">{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div></div></section>
+<section><div class="container"><p class="eyebrow">Вопросы</p><h2>Частые вопросы</h2><div class="faq">{faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}</div><div class="row"><a class="btn" href="#quiz">Разобрались — пройти квиз</a></div></div></section>
 
 <section id="contacts" class="light"><div class="container contacts"><div><p class="eyebrow">Контакты</p><h2>Ждём вас на корте</h2><div class="clist">
-  <a class="citem" href={tel(site.phone)}><Icon name="phone" size={26}/><span><small>Телефон</small>{site.phone}</span></a>
-  {contacts.map(([i, t, b, h]) => h ? <a class="citem" href={h}><Icon name={i} size={26}/><span><small>{t}</small>{b}</span></a> : site.draft && <div class="citem"><Icon name={i} size={26}/><span><small>{t}</small>Ссылка уточняется</span></div>)}
-  <div class="citem"><Icon name="pin" size={26}/><span><small>Адрес</small>{site.address}</span></div></div></div>
+  <a class="citem" href={tel(site.phone)}><Icon name="phone" size={20}/><span><small>Телефон</small>{site.phone}</span></a>
+  {contacts.map(([i, t, b, h]) => h ? <a class="citem" href={h}><Icon name={i} size={20}/><span><small>{t}</small>{b}</span></a> : site.draft && <div class="citem"><Icon name={i} size={20}/><span><small>{t}</small>Ссылка уточняется</span></div>)}
+  <div class="citem"><Icon name="pin" size={20}/><span><small>Адрес</small>{site.address}</span></div></div></div>
   <div class="place">{site.mapEmbed ? <iframe src={site.mapEmbed} title="Карта" loading="lazy"></iframe> : <><Art kind="high"/><span>Карта появится вместе с адресом</span></>}</div></div></section>
 </Base>
